@@ -1,0 +1,15 @@
+name: Something is wrong
+description: Installing, printing or updating fails
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: "What happened?", description: Include the exact error message. }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: Menuby Thermal and Windows versions }
+    validations: { required: true }
+  - type: input
+    id: printer
+    attributes: { label: Printer brand and model }

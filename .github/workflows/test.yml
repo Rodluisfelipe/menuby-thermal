@@ -1,0 +1,20 @@
+name: Test
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable }
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Install, print, update and uninstall on this Windows
+        run: .\e2e.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: receipts, path: dist/receipts }

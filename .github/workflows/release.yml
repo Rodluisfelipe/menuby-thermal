@@ -1,0 +1,30 @@
+name: Release
+on:
+  push: { tags: ["v*.*.*"] }
+permissions: { contents: write }
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version: stable }
+      - run: go test ./...
+      - run: .\e2e.ps1
+      - name: Build
+        run: .\build.ps1 -Version $env:GITHUB_REF_NAME.Substring(1) -Repo $env:GITHUB_REPOSITORY
+      # The Windows signature goes here: it changes the file, so it must come before the next step
+      - name: Sign the update
+        env: { UPDATE_PRIVATE_KEY: "${{ secrets.UPDATE_PRIVATE_KEY }}" }
+        run: |
+          "$((Get-FileHash dist/menuby-thermal.exe).Hash.ToLower())  menuby-thermal.exe" | Out-File -Encoding ascii dist/menuby-thermal.exe.sha256
+          # Without a key this is a beta: it cannot update itself
+          if ($env:UPDATE_PRIVATE_KEY) { go run ./tools/sign release $env:GITHUB_REF_NAME.Substring(1) dist/menuby-thermal.exe }
+      - name: Publish
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          $files = @('dist/menuby-thermal.exe', 'dist/menuby-thermal.exe.sha256')
+          if (Test-Path dist/update.json) { $files += 'dist/update.json', 'dist/update.json.sig'; gh release create $env:GITHUB_REF_NAME @files --generate-notes }
+          else { gh release create $env:GITHUB_REF_NAME @files --generate-notes --prerelease }

@@ -1,0 +1,10 @@
+{
+  "RT_GROUP_ICON": { "APP": { "0000": ["icon256.png", "icon64.png", "icon48.png", "icon40.png", "icon32.png", "icon24.png", "icon16.png"] } },
+  "RT_MANIFEST": { "#1": { "0409": {
+    "identity": { "name": "tech.menuby.thermal" },
+    "description": "Menuby Thermal", "minimum-os": "win10", "execution-level": "as invoker",
+    "dpi-awareness": "system", "use-common-controls-v6": true, "long-path-aware": true } } },
+  "RT_VERSION": { "#1": { "0000": {
+    "fixed": { "file_version": "0.0.0.0", "product_version": "0.0.0.0" },
+    "info": { "0409": { "CompanyName": "Menuby", "ProductName": "Menuby Thermal", "FileDescription": "Menuby Thermal receipt printer driver", "LegalCopyright": "MIT License, Menuby" } } } } }
+}
